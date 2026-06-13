@@ -6,14 +6,17 @@
 
 - `index.html`：页面结构和初始设定面板。
 - `styles.css`：界面样式。
-- `app.js`：游戏状态、DeepSeek 请求、年度推进逻辑。
-- `dev-server.js`：本地服务器，负责网页文件和 `/api/deepseek` 代理，避免浏览器 CORS 问题。
+- `app.js`：前端交互，只负责按钮、表单、状态显示和故事渲染。
+- `server.py`：Python 调度层，负责读取 `skills/*.md`、组装提示词、请求 DeepSeek、解析模型 JSON。
+- `dev-server.js`：旧版 Node 本地服务器，暂时保留作备用。
 - `skills/*.md`：可调整的提示词文档，用于控制世界观、年度纪事、事件选择和类型色彩。
 
 ## 本地运行
 
+推荐用 Python 版本：
+
 ```powershell
-node dev-server.js
+python server.py
 ```
 
 然后访问：
@@ -24,9 +27,22 @@ http://localhost:5173
 
 如果 `5173` 被占用，服务器会自动尝试 `5174`、`5175` 等后续端口。
 
+## 调度结构
+
+当前架构把你更关心的 LLM 部分放在 Python 里：
+
+```text
+浏览器按钮
+  -> app.js 收集玩家状态
+  -> POST /api/game
+  -> server.py 读取 skills 并组装 system prompt
+  -> server.py 请求 DeepSeek
+  -> server.py 解析模型 JSON
+  -> app.js 渲染故事和选项
+```
+
 ## 开发说明
 
 - 输入 DeepSeek API Key 后开始游戏。
 - API Key 只存在浏览器本地存储和本机请求中，不会写入项目文件。
-- 当前版本通过本地 `/api/deepseek` 代理请求 DeepSeek，避免前端直连 API 时遇到 CORS 问题。
-- 后续可以直接编辑 `skills/*.md` 调整叙事风格、事件频率和世界观生成规则。
+- 后续优先改 `server.py` 和 `skills/*.md`，前端只在需要新增控件或改变界面时再改。

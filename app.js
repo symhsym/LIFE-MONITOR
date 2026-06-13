@@ -1,4 +1,4 @@
-const DEEPSEEK_ENDPOINT = "/api/deepseek";
+const GAME_ENDPOINT = "/api/game";
 
 const SKILL_FILES = [
   {
@@ -31,7 +31,6 @@ const state = {
   title: "",
   summary: "",
   lastChoices: [],
-  skills: "",
   stats: {
     appearance: 6,
     intelligence: 6,
@@ -62,6 +61,7 @@ const statInputs = [...document.querySelectorAll(".stat-row input")];
 function init() {
   els.apiKey.value = state.apiKey;
   els.modelName.value = state.model;
+
   statInputs.forEach((input) => {
     input.addEventListener("input", () => {
       state.stats[input.id] = Number(input.value);
@@ -84,30 +84,13 @@ function init() {
   els.resetGame.addEventListener("click", resetGame);
 
   renderSkillList();
-  loadSkills();
+  setStatus("Python 调度服务已就绪后，可以开始。");
 }
 
 function renderSkillList() {
   els.skillList.innerHTML = SKILL_FILES.map(
     (skill) => `<li><strong>${skill.title}</strong><br>${skill.path}<br>${skill.description}</li>`
   ).join("");
-}
-
-async function loadSkills() {
-  try {
-    const docs = await Promise.all(
-      SKILL_FILES.map(async (skill) => {
-        const response = await fetch(skill.path);
-        if (!response.ok) throw new Error(`${skill.path} 读取失败`);
-        return `# ${skill.title}\n${await response.text()}`;
-      })
-    );
-    state.skills = docs.join("\n\n---\n\n");
-    setStatus("Skills 文档已载入，可以开始。");
-  } catch (error) {
-    state.skills = "";
-    setStatus("未能自动载入 skills 文档。请用本地服务器打开网页。", true);
-  }
 }
 
 async function startGame() {
@@ -120,14 +103,14 @@ async function startGame() {
   setBusy(true, "正在穿越到随机世界...");
   resetStoryArea();
 
-  const prompt = {
+  const payload = {
     mode: "start",
     openingTone: els.openingTone.value,
     stats: state.stats
   };
 
   try {
-    const data = await askModel(prompt);
+    const data = await askModel(payload);
     applyModelResult(data);
     els.nextYear.disabled = false;
     setStatus("开局完成。你可以继续进入下一年。");
@@ -147,7 +130,7 @@ async function advanceYear(choice = null) {
   setBusy(true, choice ? "正在推演选择的后果..." : "正在推演下一年...");
   hideChoices();
 
-  const prompt = {
+  const payload = {
     mode: "next_year",
     selectedChoice: choice,
     age: state.age,
@@ -158,7 +141,7 @@ async function advanceYear(choice = null) {
   };
 
   try {
-    const data = await askModel(prompt);
+    const data = await askModel(payload);
     applyModelResult(data);
     setStatus(data.hasEvent ? "今年出现了需要选择的事件。" : "这一年没有大事件，但命运仍在改变。");
   } catch (error) {
@@ -169,7 +152,7 @@ async function advanceYear(choice = null) {
 }
 
 async function askModel(payload) {
-  const response = await fetch(DEEPSEEK_ENDPOINT, {
+  const response = await fetch(GAME_ENDPOINT, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -177,70 +160,16 @@ async function askModel(payload) {
     },
     body: JSON.stringify({
       model: state.model,
-      temperature: 1.05,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content: buildSystemPrompt()
-        },
-        {
-          role: "user",
-          content: JSON.stringify(payload, null, 2)
-        }
-      ]
+      payload
     })
   });
 
+  const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`DeepSeek 请求失败：${response.status} ${text.slice(0, 180)}`);
+    throw new Error(data?.error || `请求失败：${response.status}`);
   }
 
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content;
-  if (!content) throw new Error("模型没有返回故事内容。");
-
-  try {
-    return JSON.parse(content);
-  } catch (error) {
-    throw new Error("模型返回的不是合法 JSON。可以在 skills 文档里继续强化输出格式。");
-  }
-}
-
-function buildSystemPrompt() {
-  return `
-你是一个大模型驱动的人生模拟器游戏引擎。你必须主要依赖临场生成，不要使用固定剧本。
-
-你会收到两种 mode：
-1. start：生成开局穿越世界、角色初始处境、0 岁或初始年龄的第一段纪事。
-2. next_year：年龄推进一年，生成这一年的纪事。不是每年都有事件，hasEvent 应该有明显随机性，建议约 35% 到 50% 年份有可选择事件。
-
-必须只输出 JSON，不要输出 Markdown。JSON 格式：
-{
-  "age": 数字,
-  "world": "世界名或世界标签",
-  "title": "本段标题",
-  "chronicle": "本年纪事，中文，180-380字，故事性强",
-  "summary": "压缩到120字以内的长期状态摘要，供下一轮继续",
-  "hasEvent": 布尔值,
-  "choices": [
-    { "id": "A", "text": "选项文本，20字以内" },
-    { "id": "B", "text": "选项文本，20字以内" }
-  ]
-}
-
-规则：
-- 开局必须随机穿越到一个世界，可以是玄幻、科幻、恐怖、悬疑、现实异变或混合类型。
-- 故事要吸引人，有画面、有伏笔、有后果，但不要替玩家做过多重大选择。
-- 年度纪事每年都要输出；可选择事件不是每年都有。
-- choices 只有 hasEvent 为 true 时才给 2 到 4 个；hasEvent 为 false 时 choices 为空数组。
-- 尊重玩家初始数值：颜值、智商、家境、运气会影响处境和机会，但不要简单机械加减分。
-- 如果 user 传入 selectedChoice，要让选择产生具体后果。
-
-下面是可由开发者调整的 skills 文档，请优先遵守：
-${state.skills || "暂无 skills 文档，按默认规则运行。"}
-`;
+  return data;
 }
 
 function applyModelResult(data) {
