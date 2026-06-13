@@ -11,16 +11,14 @@
       <header class="hero">
         <p class="eyebrow">DeepSeek Powered Life Simulation</p>
         <h1>人生模拟器</h1>
-        <p class="subtitle">先生成世界，再一年一年走完这段命运。</p>
       </header>
 
       <section id="setupView" class="view setup-view" aria-label="初始设定">
         <div class="setup-card">
           <div class="card-head">
-            <span class="step-pill">第一层</span>
             <div>
               <h2>初始设定</h2>
-              <p>输入 API Key，选择基础属性，让模型先为你生成世界观和人生走向。</p>
+              <p>输入体验码，选择基础属性，开始进入新的人生</p>
             </div>
           </div>
 
@@ -29,16 +27,12 @@
               <span>体验码</span>
               <input id="demoCode" type="password" autocomplete="off" placeholder="请输入体验码" />
             </label>
-
             <label class="field">
-              <span>开局倾向</span>
-              <select id="openingTone">
-                <option value="完全随机">完全随机</option>
-                <option value="玄幻">玄幻</option>
-                <option value="科幻">科幻</option>
-                <option value="恐怖">恐怖</option>
-                <option value="悬疑">悬疑</option>
-                <option value="现实异变">现实异变</option>
+              <span>性别</span>
+              <select id="gender">
+                <option value="随机">随机</option>
+                <option value="男">男</option>
+                <option value="女">女</option>
               </select>
             </label>
           </div>
@@ -46,48 +40,83 @@
           <div class="stat-grid" aria-label="初始属性">
             <div class="stat-row">
               <label for="appearance">颜值</label>
-              <input id="appearance" type="range" min="1" max="10" value="6" />
-              <output for="appearance">6</output>
+              <input id="appearance" type="range" min="0" max="10" value="0" />
+              <output for="appearance">0</output>
             </div>
             <div class="stat-row">
               <label for="intelligence">智商</label>
-              <input id="intelligence" type="range" min="1" max="10" value="6" />
-              <output for="intelligence">6</output>
+              <input id="intelligence" type="range" min="0" max="10" value="0" />
+              <output for="intelligence">0</output>
             </div>
             <div class="stat-row">
               <label for="family">家境</label>
-              <input id="family" type="range" min="1" max="10" value="5" />
-              <output for="family">5</output>
+              <input id="family" type="range" min="0" max="10" value="0" />
+              <output for="family">0</output>
             </div>
             <div class="stat-row">
               <label for="luck">运气</label>
-              <input id="luck" type="range" min="1" max="10" value="5" />
-              <output for="luck">5</output>
+              <input id="luck" type="range" min="0" max="10" value="0" />
+              <output for="luck">0</output>
+            </div>
+            <div class="stat-row">
+              <label for="constitution">体质</label>
+              <input id="constitution" type="range" min="0" max="10" value="0" />
+              <output for="constitution">0</output>
+            </div>
+            <div class="stat-row">
+              <label for="happiness">快乐</label>
+              <input id="happiness" type="range" min="0" max="10" value="0" />
+              <output for="happiness">0</output>
             </div>
           </div>
 
+          <div id="pointBudget" class="point-budget">已分配点数：0</div>
+
           <div class="actions">
-            <button id="generateWorld" class="primary-button" type="button">生成世界</button>
-            <button id="resetGame" type="button">重置</button>
+            <button id="generateWorld" class="primary-button" type="button">开始人生</button>
           </div>
 
-          <div id="setupStatus" class="setup-status">准备生成你的世界。</div>
+          <div id="setupStatus" class="setup-status">准备开始新的人生。</div>
           <p class="privacy-note">Demo 不会在浏览器保存模型 API Key。体验码仅用于限制访问。</p>
         </div>
 
-        <aside class="skills-card" aria-label="Skills 文档">
-          <h3>Skills 文档</h3>
-          <ul id="skillList" class="skill-list"></ul>
-        </aside>
       </section>
 
       <section id="gameView" class="view game-view hidden" aria-label="人生推进">
         <div class="world-card">
           <div>
-            <span class="step-pill">第二层</span>
-            <h2 id="worldName">世界生成中</h2>
+            <h2>状态</h2>
           </div>
-          <p id="worldDirection">模型会在这里给出世界观和大致人生走向。</p>
+          <dl class="preset-list">
+            <div>
+              <dt>性别</dt>
+              <dd id="presetGender">随机</dd>
+            </div>
+            <div>
+              <dt>颜值</dt>
+              <dd id="presetAppearance">0</dd>
+            </div>
+            <div>
+              <dt>智商</dt>
+              <dd id="presetIntelligence">0</dd>
+            </div>
+            <div>
+              <dt>家境</dt>
+              <dd id="presetFamily">0</dd>
+            </div>
+            <div>
+              <dt>运气</dt>
+              <dd id="presetLuck">0</dd>
+            </div>
+            <div>
+              <dt>体质</dt>
+              <dd id="presetConstitution">0</dd>
+            </div>
+            <div>
+              <dt>快乐</dt>
+              <dd id="presetHappiness">0</dd>
+            </div>
+          </dl>
         </div>
 
         <article class="year-card" aria-label="当前年份">
@@ -98,15 +127,15 @@
             </div>
             <div class="year-actions">
               <button id="resetFromGame" type="button">重新设定</button>
-              <button id="nextYear" class="primary-button" type="button">生成下一年</button>
+              <button id="nextYear" class="primary-button" type="button">进入下一年</button>
             </div>
           </div>
 
-          <div id="statusBar" class="status-bar">世界已经生成，点击“生成下一年”开始推进。</div>
+          <div id="statusBar" class="status-bar">等待人生开始。</div>
 
           <div class="current-story">
             <h2 id="currentTitle">等待年度纪事</h2>
-            <p id="currentChronicle">这里每次只显示当前这一年的进展，下一年生成后会替换旧内容。</p>
+            <p id="currentChronicle"></p>
           </div>
 
           <section id="choiceBox" class="choice-box hidden" aria-label="年度选择">

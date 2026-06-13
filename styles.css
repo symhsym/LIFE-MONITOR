@@ -65,10 +65,8 @@ button:disabled {
 }
 
 .eyebrow,
-.subtitle,
 .privacy-note,
 .field span,
-.skills-card,
 .status-bar,
 .age-label {
   color: var(--muted);
@@ -94,23 +92,18 @@ button:disabled {
   text-shadow: 0 12px 28px rgba(185, 138, 47, 0.16);
 }
 
-.subtitle {
-  margin: 12px 0 0;
-  font-size: 15px;
-}
-
 .view {
   display: grid;
   gap: 16px;
 }
 
 .setup-view {
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
   align-items: start;
 }
 
 .setup-card,
-.skills-card,
 .world-card,
 .year-card {
   border: 1px solid var(--line);
@@ -124,7 +117,6 @@ button:disabled {
   padding: 24px;
 }
 
-.skills-card,
 .world-card {
   padding: 20px;
 }
@@ -134,20 +126,6 @@ button:disabled {
   align-items: flex-start;
   gap: 14px;
   margin-bottom: 22px;
-}
-
-.step-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 0 10px;
-  color: var(--gold);
-  background: #fffaf0;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 h2,
@@ -234,11 +212,32 @@ input[type="range"] {
   margin-top: 24px;
 }
 
+.point-budget {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.point-budget.is-complete {
+  color: var(--gold);
+}
+
 .primary-button {
   border-color: #111111;
   background: #111111;
   color: #ffffff;
   font-weight: 800;
+}
+
+.start-button {
+  min-width: 180px;
+  min-height: 64px;
+  padding: 0 34px;
+  border-radius: 12px;
+  font-size: 22px;
+  letter-spacing: 0;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.14);
 }
 
 .privacy-note {
@@ -264,27 +263,6 @@ input[type="range"] {
   background: #fff4f2;
 }
 
-.skills-card {
-  box-shadow: none;
-}
-
-.skill-list {
-  display: grid;
-  gap: 10px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.skill-list li {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 10px;
-  background: var(--paper-soft);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
 .game-view {
   grid-template-columns: 320px minmax(0, 1fr);
   align-items: start;
@@ -292,16 +270,45 @@ input[type="range"] {
 
 .world-card {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .world-card h2 {
   margin-top: 12px;
 }
 
-.world-card p {
-  color: #444444;
-  line-height: 1.8;
+.preset-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.preset-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.preset-list div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.preset-list dt,
+.preset-list dd {
+  margin: 0;
+}
+
+.preset-list dt {
+  color: var(--muted);
+}
+
+.preset-list dd {
+  color: var(--text);
+  text-align: right;
+  font-weight: 800;
 }
 
 .year-topbar {
@@ -357,6 +364,41 @@ input[type="range"] {
   font-size: 16px;
 }
 
+.birth-loading {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.birth-loading::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  content: "";
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.current-story p:empty {
+  display: none;
+}
+
 .choice-box {
   border-top: 1px solid var(--line);
   padding-top: 18px;
@@ -401,7 +443,6 @@ input[type="range"] {
 @media (max-width: 520px) {
   .setup-card,
   .year-card,
-  .skills-card,
   .world-card {
     padding: 16px;
   }
@@ -412,6 +453,10 @@ input[type="range"] {
   .year-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .start-button {
+    width: 100%;
   }
 
   .choices {

@@ -1,6 +1,6 @@
 # LIFE-MONITOR
 
-大模型驱动的人生模拟器网页 Demo，使用 DeepSeek Chat Completions API 生成随机穿越世界、年度纪事和玩家选择事件。
+大模型驱动的人生模拟器网页 Demo，使用 DeepSeek API 生成真实中国式人生的出生背景、年度纪事和玩家选择事件。
 
 ## 文件结构
 
@@ -8,7 +8,7 @@
 - `styles.css`：白色简洁界面和手机端适配。
 - `app.js`：前端交互，只负责按钮、表单、状态显示和故事渲染。
 - `server.py`：Python 调度层，负责安全限制、读取 `skills/*.md`、组装提示词、请求 DeepSeek、解析模型 JSON。
-- `skills/*.md`：可调整的提示词文档，用于控制世界观、年度纪事、事件选择和类型色彩。
+- `skills/*.md`：可调整的提示词文档，用于控制出生背景、年度纪事、人生类型和事件选择。
 
 ## 安全 Demo 配置
 
@@ -26,8 +26,11 @@ DEMO_ACCESS_CODE=LIFE2026
 DEMO_DAILY_REQUEST_LIMIT=200
 DEMO_MAX_USERS_PER_DAY=5
 DEMO_MAX_AGE=100
-DEMO_MAX_TOKENS=1000
-DEMO_MAX_REQUEST_BYTES=20000
+DEMO_MAX_TOKENS=1600
+DEMO_TEMPERATURE=0.6
+DEMO_TOP_P=0.85
+DEMO_MODEL_RETRIES=2
+DEMO_MAX_REQUEST_BYTES=120000
 ```
 
 注意：
@@ -37,8 +40,6 @@ DEMO_MAX_REQUEST_BYTES=20000
 - `demo_state.json` 会记录当天请求次数和客户端名额，也已被 `.gitignore` 忽略。
 
 ## 本地运行
-
-如果你使用 conda，先看 [SETUP_VSCODE.md](./SETUP_VSCODE.md) 完成 VS Code 调试环境配置。
 
 ```powershell
 python server.py

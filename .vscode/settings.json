@@ -1,6 +1,0 @@
-{
-  "files.encoding": "utf8",
-  "files.autoGuessEncoding": true,
-  "terminal.integrated.cwd": "${workspaceFolder}",
-  "python.terminal.activateEnvironment": true
-}
