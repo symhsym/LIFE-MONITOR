@@ -24,13 +24,15 @@ const SKILL_FILES = [
 ];
 
 const state = {
-  apiKey: localStorage.getItem("deepseek_api_key") || "",
-  model: localStorage.getItem("deepseek_model") || "deepseek-chat",
+  demoCode: localStorage.getItem("life_demo_code") || "",
+  clientId: localStorage.getItem("life_demo_client_id") || createClientId(),
   age: 0,
   world: "",
+  worldDirection: "",
   title: "",
   summary: "",
   lastChoices: [],
+  maxAge: 100,
   stats: {
     appearance: 6,
     intelligence: 6,
@@ -40,17 +42,21 @@ const state = {
 };
 
 const els = {
-  apiKey: document.querySelector("#apiKey"),
-  modelName: document.querySelector("#modelName"),
+  setupView: document.querySelector("#setupView"),
+  gameView: document.querySelector("#gameView"),
+  demoCode: document.querySelector("#demoCode"),
   openingTone: document.querySelector("#openingTone"),
-  startGame: document.querySelector("#startGame"),
+  generateWorld: document.querySelector("#generateWorld"),
   nextYear: document.querySelector("#nextYear"),
   resetGame: document.querySelector("#resetGame"),
-  ageValue: document.querySelector("#ageValue"),
-  worldTag: document.querySelector("#worldTag"),
-  storyTitle: document.querySelector("#storyTitle"),
+  resetFromGame: document.querySelector("#resetFromGame"),
+  setupStatus: document.querySelector("#setupStatus"),
+  worldName: document.querySelector("#worldName"),
+  worldDirection: document.querySelector("#worldDirection"),
+  currentAge: document.querySelector("#currentAge"),
+  currentTitle: document.querySelector("#currentTitle"),
+  currentChronicle: document.querySelector("#currentChronicle"),
   statusBar: document.querySelector("#statusBar"),
-  chronicle: document.querySelector("#chronicle"),
   choiceBox: document.querySelector("#choiceBox"),
   choices: document.querySelector("#choices"),
   skillList: document.querySelector("#skillList")
@@ -58,9 +64,16 @@ const els = {
 
 const statInputs = [...document.querySelectorAll(".stat-row input")];
 
+function createClientId() {
+  if (window.crypto?.randomUUID) {
+    return window.crypto.randomUUID();
+  }
+  return `client-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
 function init() {
-  els.apiKey.value = state.apiKey;
-  els.modelName.value = state.model;
+  localStorage.setItem("life_demo_client_id", state.clientId);
+  els.demoCode.value = state.demoCode;
 
   statInputs.forEach((input) => {
     input.addEventListener("input", () => {
@@ -69,22 +82,17 @@ function init() {
     });
   });
 
-  els.apiKey.addEventListener("input", () => {
-    state.apiKey = els.apiKey.value.trim();
-    localStorage.setItem("deepseek_api_key", state.apiKey);
+  els.demoCode.addEventListener("input", () => {
+    state.demoCode = els.demoCode.value.trim();
+    localStorage.setItem("life_demo_code", state.demoCode);
   });
 
-  els.modelName.addEventListener("change", () => {
-    state.model = els.modelName.value;
-    localStorage.setItem("deepseek_model", state.model);
-  });
-
-  els.startGame.addEventListener("click", startGame);
+  els.generateWorld.addEventListener("click", generateWorld);
   els.nextYear.addEventListener("click", () => advanceYear());
   els.resetGame.addEventListener("click", resetGame);
+  els.resetFromGame.addEventListener("click", resetGame);
 
   renderSkillList();
-  setStatus("Python 调度服务已就绪后，可以开始。");
 }
 
 function renderSkillList() {
@@ -93,41 +101,38 @@ function renderSkillList() {
   ).join("");
 }
 
-async function startGame() {
-  if (!state.apiKey) {
-    setStatus("请先输入 DeepSeek API Key。", true);
-    els.apiKey.focus();
+async function generateWorld() {
+  if (!state.demoCode) {
+    setSetupStatus("请先输入体验码。", true);
+    els.demoCode.focus();
     return;
   }
 
-  setBusy(true, "正在穿越到随机世界...");
-  resetStoryArea();
+  setBusy(true, "正在生成世界观...");
+  setSetupStatus("正在生成世界观...");
+  resetSimulationState();
 
   const payload = {
-    mode: "start",
+    mode: "create_world",
     openingTone: els.openingTone.value,
     stats: state.stats
   };
 
   try {
     const data = await askModel(payload);
-    applyModelResult(data);
-    els.nextYear.disabled = false;
-    setStatus("开局完成。你可以继续进入下一年。");
+    applyWorldResult(data);
+    els.setupView.classList.add("hidden");
+    els.gameView.classList.remove("hidden");
+    setStatus("世界已生成。点击“生成下一年”开始推进。");
   } catch (error) {
-    setStatus(error.message, true);
+    setSetupStatus(error.message, true);
   } finally {
     setBusy(false);
   }
 }
 
 async function advanceYear(choice = null) {
-  if (!state.apiKey) {
-    setStatus("请先输入 DeepSeek API Key。", true);
-    return;
-  }
-
-  setBusy(true, choice ? "正在推演选择的后果..." : "正在推演下一年...");
+  setBusy(true, choice ? "正在推演选择的后果..." : "正在生成这一年的进展...");
   hideChoices();
 
   const payload = {
@@ -135,6 +140,7 @@ async function advanceYear(choice = null) {
     selectedChoice: choice,
     age: state.age,
     world: state.world,
+    worldDirection: state.worldDirection,
     title: state.title,
     summary: state.summary,
     stats: state.stats
@@ -142,8 +148,8 @@ async function advanceYear(choice = null) {
 
   try {
     const data = await askModel(payload);
-    applyModelResult(data);
-    setStatus(data.hasEvent ? "今年出现了需要选择的事件。" : "这一年没有大事件，但命运仍在改变。");
+    applyYearResult(data);
+    setStatus(data.hasEvent ? "今年出现了需要选择的事件。" : "这一年没有重大抉择，命运仍在缓慢推进。");
   } catch (error) {
     setStatus(error.message, true);
   } finally {
@@ -156,10 +162,10 @@ async function askModel(payload) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-deepseek-key": state.apiKey
+      "x-demo-code": state.demoCode,
+      "x-client-id": state.clientId
     },
     body: JSON.stringify({
-      model: state.model,
       payload
     })
   });
@@ -172,31 +178,45 @@ async function askModel(payload) {
   return data;
 }
 
-function applyModelResult(data) {
+function applyWorldResult(data) {
+  state.age = 0;
+  state.world = data.world || "未知世界";
+  state.worldDirection = data.worldDirection || data.chronicle || "这个世界仍笼罩在未知之中。";
+  state.title = data.title || "世界初成";
+  state.summary = data.summary || state.worldDirection;
+  state.lastChoices = [];
+
+  els.worldName.textContent = state.world;
+  els.worldDirection.textContent = state.worldDirection;
+  els.currentAge.textContent = "0";
+  els.currentTitle.textContent = "等待年度纪事";
+  els.currentChronicle.textContent = "这里每次只显示当前这一年的进展，下一年生成后会替换旧内容。";
+  hideChoices();
+}
+
+function applyYearResult(data) {
   state.age = Number.isFinite(Number(data.age)) ? Number(data.age) : state.age + 1;
   state.world = data.world || state.world || "未知世界";
+  state.worldDirection = data.worldDirection || state.worldDirection;
   state.title = data.title || "无题纪事";
   state.summary = data.summary || state.summary;
   state.lastChoices = Array.isArray(data.choices) ? data.choices : [];
 
-  els.ageValue.textContent = state.age;
-  els.worldTag.textContent = state.world;
-  els.storyTitle.textContent = state.title;
-  appendEntry(state.age, state.title, data.chronicle || "这一年悄然过去，命运暂时没有留下清晰的文字。");
+  els.worldName.textContent = state.world;
+  els.currentAge.textContent = state.age;
+  els.currentTitle.textContent = state.title;
+  els.currentChronicle.textContent = data.chronicle || "这一年悄然过去，命运暂时没有留下清晰的文字。";
+
+  if (state.age >= state.maxAge) {
+    els.nextYear.disabled = true;
+    setStatus(`这段人生已经抵达 ${state.maxAge} 岁，Demo 到此结束。`);
+  }
 
   if (data.hasEvent && state.lastChoices.length) {
     showChoices(state.lastChoices);
   } else {
     hideChoices();
   }
-}
-
-function appendEntry(age, title, text) {
-  const entry = document.createElement("section");
-  entry.className = "entry";
-  entry.innerHTML = `<h3>${age} 岁 · ${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p>`;
-  els.chronicle.appendChild(entry);
-  entry.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
 function showChoices(choices) {
@@ -217,32 +237,29 @@ function hideChoices() {
   els.choices.innerHTML = "";
 }
 
-function resetStoryArea() {
+function resetGame() {
+  resetSimulationState();
+  els.setupView.classList.remove("hidden");
+  els.gameView.classList.add("hidden");
+  setSetupStatus("准备生成你的世界。");
+}
+
+function resetSimulationState() {
   state.age = 0;
   state.world = "";
+  state.worldDirection = "";
   state.title = "";
   state.summary = "";
   state.lastChoices = [];
-  els.ageValue.textContent = "0";
-  els.worldTag.textContent = "正在穿越";
-  els.storyTitle.textContent = "命运载入中";
-  els.chronicle.innerHTML = "";
   hideChoices();
 }
 
-function resetGame() {
-  resetStoryArea();
-  els.worldTag.textContent = "等待穿越";
-  els.storyTitle.textContent = "输入 API Key 后开始";
-  els.chronicle.innerHTML = "<p>这里会显示每一年的纪事。开局会随机穿越到一个世界，之后不是每年都有大事件，但每一年都会有一段故事沉淀下来。</p>";
-  els.nextYear.disabled = true;
-  setStatus("已重开。");
-}
-
 function setBusy(isBusy, message = "") {
-  els.startGame.disabled = isBusy;
-  els.nextYear.disabled = isBusy || (!state.world && state.age === 0);
-  if (message) setStatus(message);
+  els.generateWorld.disabled = isBusy;
+  els.nextYear.disabled = isBusy || state.age >= state.maxAge;
+  if (message && !els.gameView.classList.contains("hidden")) {
+    setStatus(message);
+  }
 }
 
 function setStatus(message, isError = false) {
@@ -250,13 +267,9 @@ function setStatus(message, isError = false) {
   els.statusBar.classList.toggle("error", isError);
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
+function setSetupStatus(message, isError = false) {
+  els.setupStatus.textContent = message;
+  els.setupStatus.classList.toggle("error", isError);
 }
 
 init();

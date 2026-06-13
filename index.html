@@ -8,99 +8,112 @@
   </head>
   <body>
     <main class="app-shell">
-      <section class="control-panel" aria-label="游戏控制面板">
-        <div class="brand">
-          <span class="brand-mark">命</span>
-          <div>
-            <h1>人生模拟器</h1>
-            <p>DeepSeek 驱动的随机人生叙事</p>
+      <header class="hero">
+        <p class="eyebrow">DeepSeek Powered Life Simulation</p>
+        <h1>人生模拟器</h1>
+        <p class="subtitle">先生成世界，再一年一年走完这段命运。</p>
+      </header>
+
+      <section id="setupView" class="view setup-view" aria-label="初始设定">
+        <div class="setup-card">
+          <div class="card-head">
+            <span class="step-pill">第一层</span>
+            <div>
+              <h2>初始设定</h2>
+              <p>输入 API Key，选择基础属性，让模型先为你生成世界观和人生走向。</p>
+            </div>
           </div>
-        </div>
 
-        <div class="panel-block">
-          <label for="apiKey">DeepSeek API Key</label>
-          <input id="apiKey" type="password" autocomplete="off" placeholder="sk-..." />
-          <p class="hint">密钥只保存在当前浏览器，不会写入项目文件。</p>
-        </div>
+          <div class="field-grid">
+            <label class="field">
+              <span>体验码</span>
+              <input id="demoCode" type="password" autocomplete="off" placeholder="请输入体验码" />
+            </label>
 
-        <div class="panel-block">
-          <label for="modelName">模型</label>
-          <select id="modelName">
-            <option value="deepseek-chat">deepseek-chat</option>
-            <option value="deepseek-reasoner">deepseek-reasoner</option>
-          </select>
-        </div>
-
-        <div class="panel-block">
-          <div class="section-title">初始设定</div>
-          <div class="stat-row">
-            <label for="appearance">颜值</label>
-            <input id="appearance" type="range" min="1" max="10" value="6" />
-            <output for="appearance">6</output>
+            <label class="field">
+              <span>开局倾向</span>
+              <select id="openingTone">
+                <option value="完全随机">完全随机</option>
+                <option value="玄幻">玄幻</option>
+                <option value="科幻">科幻</option>
+                <option value="恐怖">恐怖</option>
+                <option value="悬疑">悬疑</option>
+                <option value="现实异变">现实异变</option>
+              </select>
+            </label>
           </div>
-          <div class="stat-row">
-            <label for="intelligence">智商</label>
-            <input id="intelligence" type="range" min="1" max="10" value="6" />
-            <output for="intelligence">6</output>
+
+          <div class="stat-grid" aria-label="初始属性">
+            <div class="stat-row">
+              <label for="appearance">颜值</label>
+              <input id="appearance" type="range" min="1" max="10" value="6" />
+              <output for="appearance">6</output>
+            </div>
+            <div class="stat-row">
+              <label for="intelligence">智商</label>
+              <input id="intelligence" type="range" min="1" max="10" value="6" />
+              <output for="intelligence">6</output>
+            </div>
+            <div class="stat-row">
+              <label for="family">家境</label>
+              <input id="family" type="range" min="1" max="10" value="5" />
+              <output for="family">5</output>
+            </div>
+            <div class="stat-row">
+              <label for="luck">运气</label>
+              <input id="luck" type="range" min="1" max="10" value="5" />
+              <output for="luck">5</output>
+            </div>
           </div>
-          <div class="stat-row">
-            <label for="family">家境</label>
-            <input id="family" type="range" min="1" max="10" value="5" />
-            <output for="family">5</output>
+
+          <div class="actions">
+            <button id="generateWorld" class="primary-button" type="button">生成世界</button>
+            <button id="resetGame" type="button">重置</button>
           </div>
-          <div class="stat-row">
-            <label for="luck">运气</label>
-            <input id="luck" type="range" min="1" max="10" value="5" />
-            <output for="luck">5</output>
-          </div>
+
+          <div id="setupStatus" class="setup-status">准备生成你的世界。</div>
+          <p class="privacy-note">Demo 不会在浏览器保存模型 API Key。体验码仅用于限制访问。</p>
         </div>
 
-        <div class="panel-block">
-          <label for="openingTone">开局倾向</label>
-          <select id="openingTone">
-            <option value="完全随机">完全随机</option>
-            <option value="玄幻">玄幻</option>
-            <option value="科幻">科幻</option>
-            <option value="恐怖">恐怖</option>
-            <option value="悬疑">悬疑</option>
-            <option value="现实异变">现实异变</option>
-          </select>
-        </div>
-
-        <div class="button-grid">
-          <button id="startGame" class="primary-button" type="button">开始人生</button>
-          <button id="nextYear" type="button" disabled>下一年</button>
-          <button id="resetGame" type="button">重开</button>
-        </div>
-
-        <div class="panel-block compact">
-          <div class="section-title">Skills 文档</div>
+        <aside class="skills-card" aria-label="Skills 文档">
+          <h3>Skills 文档</h3>
           <ul id="skillList" class="skill-list"></ul>
-        </div>
+        </aside>
       </section>
 
-      <section class="story-panel" aria-label="人生纪事">
-        <header class="story-header">
+      <section id="gameView" class="view game-view hidden" aria-label="人生推进">
+        <div class="world-card">
           <div>
-            <p id="worldTag" class="world-tag">等待穿越</p>
-            <h2 id="storyTitle">输入 API Key 后开始</h2>
+            <span class="step-pill">第二层</span>
+            <h2 id="worldName">世界生成中</h2>
           </div>
-          <div class="age-badge">
-            <span>年龄</span>
-            <strong id="ageValue">0</strong>
+          <p id="worldDirection">模型会在这里给出世界观和大致人生走向。</p>
+        </div>
+
+        <article class="year-card" aria-label="当前年份">
+          <div class="year-topbar">
+            <div>
+              <span class="age-label">当前年龄</span>
+              <strong id="currentAge">0</strong>
+            </div>
+            <div class="year-actions">
+              <button id="resetFromGame" type="button">重新设定</button>
+              <button id="nextYear" class="primary-button" type="button">生成下一年</button>
+            </div>
           </div>
-        </header>
 
-        <div id="statusBar" class="status-bar">准备生成你的第一段人生。</div>
+          <div id="statusBar" class="status-bar">世界已经生成，点击“生成下一年”开始推进。</div>
 
-        <article id="chronicle" class="chronicle">
-          <p>这里会显示每一年的纪事。开局会随机穿越到一个世界，之后不是每年都有大事件，但每一年都会有一段故事沉淀下来。</p>
+          <div class="current-story">
+            <h2 id="currentTitle">等待年度纪事</h2>
+            <p id="currentChronicle">这里每次只显示当前这一年的进展，下一年生成后会替换旧内容。</p>
+          </div>
+
+          <section id="choiceBox" class="choice-box hidden" aria-label="年度选择">
+            <h3>今年的抉择</h3>
+            <div id="choices" class="choices"></div>
+          </section>
         </article>
-
-        <section id="choiceBox" class="choice-box hidden" aria-label="年度选择">
-          <h3>今年的抉择</h3>
-          <div id="choices" class="choices"></div>
-        </section>
       </section>
     </main>
 

@@ -1,15 +1,17 @@
 :root {
-  color-scheme: dark;
-  --bg: #111412;
-  --panel: #1d231f;
-  --panel-strong: #252c27;
-  --text: #f3f0e8;
-  --muted: #b6b0a2;
-  --line: #3a423b;
-  --accent: #d6a84f;
-  --accent-2: #78b8a1;
-  --danger: #c76f5f;
-  --shadow: rgba(0, 0, 0, 0.35);
+  color-scheme: light;
+  --bg: #f7f7f5;
+  --paper: #ffffff;
+  --paper-soft: #fbfaf8;
+  --text: #1f1f1f;
+  --muted: #6f6f6f;
+  --line: #e5e2dc;
+  --line-strong: #d6d2ca;
+  --accent: #111111;
+  --accent-soft: #efede8;
+  --gold: #b98a2f;
+  --danger: #b42318;
+  --shadow: rgba(0, 0, 0, 0.08);
 }
 
 * {
@@ -22,8 +24,8 @@ body {
   font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
   color: var(--text);
   background:
-    radial-gradient(circle at 20% 8%, rgba(120, 184, 161, 0.18), transparent 28%),
-    linear-gradient(135deg, #101310 0%, #1a1e1b 48%, #171413 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(247, 247, 245, 0.96)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.018) 0 1px, transparent 1px 70px);
 }
 
 button,
@@ -32,136 +34,13 @@ select {
   font: inherit;
 }
 
-.app-shell {
-  display: grid;
-  grid-template-columns: minmax(290px, 380px) minmax(0, 1fr);
-  gap: 18px;
-  width: min(1280px, calc(100% - 32px));
-  min-height: calc(100vh - 32px);
-  margin: 16px auto;
-}
-
-.control-panel,
-.story-panel {
-  border: 1px solid var(--line);
-  background: rgba(29, 35, 31, 0.92);
-  box-shadow: 0 18px 50px var(--shadow);
-}
-
-.control-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 8px;
-}
-
-.story-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 680px;
-  padding: 24px;
-  border-radius: 8px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid rgba(214, 168, 79, 0.7);
-  background: #2b261c;
-  color: var(--accent);
-  font-size: 24px;
-  font-weight: 800;
-}
-
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-
-h1 {
-  font-size: 25px;
-}
-
-.brand p,
-.hint,
-.status-bar,
-.world-tag,
-.age-badge span {
-  color: var(--muted);
-}
-
-.panel-block {
-  display: grid;
-  gap: 8px;
-}
-
-.panel-block.compact {
-  gap: 10px;
-}
-
-label,
-.section-title {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-input[type="password"],
-select {
-  width: 100%;
-  min-height: 42px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0 12px;
-  color: var(--text);
-  background: var(--panel-strong);
-}
-
-.hint {
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.stat-row {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 28px;
-  align-items: center;
-  gap: 10px;
-}
-
-.stat-row output {
-  text-align: right;
-  color: var(--accent);
-  font-weight: 800;
-}
-
-input[type="range"] {
-  width: 100%;
-  accent-color: var(--accent);
-}
-
-.button-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
 button {
   min-height: 42px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0 16px;
   color: var(--text);
-  background: var(--panel-strong);
+  background: var(--paper);
   cursor: pointer;
 }
 
@@ -171,102 +50,311 @@ button:hover:not(:disabled) {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.48;
+  opacity: 0.5;
+}
+
+.app-shell {
+  width: min(1040px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 36px 0 48px;
+}
+
+.hero {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.eyebrow,
+.subtitle,
+.privacy-note,
+.field span,
+.skills-card,
+.status-bar,
+.age-label {
+  color: var(--muted);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: "STXingkai", "KaiTi", "Microsoft YaHei", serif;
+  font-size: clamp(48px, 8vw, 92px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  color: transparent;
+  background: linear-gradient(115deg, #161616 12%, #bd8b2f 45%, #2f2f2f 74%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  text-shadow: 0 12px 28px rgba(185, 138, 47, 0.16);
+}
+
+.subtitle {
+  margin: 12px 0 0;
+  font-size: 15px;
+}
+
+.view {
+  display: grid;
+  gap: 16px;
+}
+
+.setup-view {
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: start;
+}
+
+.setup-card,
+.skills-card,
+.world-card,
+.year-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 50px var(--shadow);
+}
+
+.setup-card,
+.year-card {
+  padding: 24px;
+}
+
+.skills-card,
+.world-card {
+  padding: 20px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0 10px;
+  color: var(--gold);
+  background: #fffaf0;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 16px;
+}
+
+.card-head p {
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field span {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+input[type="password"],
+select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--text);
+  background: var(--paper-soft);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin-top: 22px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-row label {
+  font-weight: 700;
+}
+
+.stat-row output {
+  color: var(--gold);
+  text-align: right;
+  font-weight: 800;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #111111;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
 }
 
 .primary-button {
-  grid-column: 1 / -1;
-  border-color: #c99738;
-  background: #c99738;
-  color: #19150d;
+  border-color: #111111;
+  background: #111111;
+  color: #ffffff;
   font-weight: 800;
+}
+
+.privacy-note {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.setup-status {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  color: var(--muted);
+  background: var(--paper-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.setup-status.error {
+  color: var(--danger);
+  border-color: #f2b8b5;
+  background: #fff4f2;
+}
+
+.skills-card {
+  box-shadow: none;
 }
 
 .skill-list {
   display: grid;
-  gap: 8px;
-  margin: 0;
+  gap: 10px;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .skill-list li {
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 10px;
-  color: var(--muted);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--paper-soft);
   font-size: 13px;
   line-height: 1.45;
 }
 
-.story-header {
+.game-view {
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+}
+
+.world-card {
+  display: grid;
+  gap: 16px;
+}
+
+.world-card h2 {
+  margin-top: 12px;
+}
+
+.world-card p {
+  color: #444444;
+  line-height: 1.8;
+}
+
+.year-topbar {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
 }
 
-.world-tag {
-  margin-bottom: 8px;
-  letter-spacing: 0;
+.year-topbar strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 38px;
+  line-height: 1;
 }
 
-h2 {
-  font-size: 31px;
-  line-height: 1.25;
-}
-
-.age-badge {
-  display: grid;
-  place-items: center;
-  min-width: 82px;
-  height: 82px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel-strong);
-}
-
-.age-badge strong {
-  color: var(--accent);
-  font-size: 30px;
+.year-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
 .status-bar {
-  margin: 16px 0;
+  margin: 18px 0;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 12px 14px;
-  background: rgba(120, 184, 161, 0.08);
+  background: var(--paper-soft);
   line-height: 1.6;
 }
 
 .status-bar.error {
-  color: #ffd8d2;
-  border-color: rgba(199, 111, 95, 0.7);
-  background: rgba(199, 111, 95, 0.14);
+  color: var(--danger);
+  border-color: #f2b8b5;
+  background: #fff4f2;
 }
 
-.chronicle {
-  flex: 1;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 4px 4px 18px 0;
-  line-height: 1.8;
+.current-story {
+  min-height: 270px;
+  border-radius: 10px;
+  padding: 8px 2px 16px;
 }
 
-.entry {
-  border-left: 3px solid var(--accent-2);
-  padding: 2px 0 2px 14px;
+.current-story h2 {
+  margin-bottom: 14px;
 }
 
-.entry h3 {
-  margin-bottom: 6px;
-  color: var(--accent);
-  font-size: 17px;
+.current-story p {
+  color: #333333;
+  line-height: 1.9;
+  font-size: 16px;
 }
 
 .choice-box {
@@ -286,10 +374,10 @@ h2 {
 
 .choice-button {
   height: auto;
-  min-height: 56px;
-  padding: 12px;
+  min-height: 58px;
+  padding: 12px 14px;
   text-align: left;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .hidden {
@@ -298,28 +386,32 @@ h2 {
 
 @media (max-width: 860px) {
   .app-shell {
-    grid-template-columns: 1fr;
     width: min(100% - 20px, 720px);
-    margin: 10px auto;
+    padding-top: 24px;
   }
 
-  .story-panel {
-    min-height: 620px;
-  }
-
-  .story-header {
-    align-items: flex-start;
+  .setup-view,
+  .game-view,
+  .field-grid,
+  .stat-grid {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 520px) {
-  .control-panel,
-  .story-panel {
+  .setup-card,
+  .year-card,
+  .skills-card,
+  .world-card {
     padding: 16px;
   }
 
-  h2 {
-    font-size: 24px;
+  .card-head,
+  .year-topbar,
+  .actions,
+  .year-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .choices {
