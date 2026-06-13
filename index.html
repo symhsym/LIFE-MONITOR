@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>人生模拟器</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="control-panel" aria-label="游戏控制面板">
+        <div class="brand">
+          <span class="brand-mark">命</span>
+          <div>
+            <h1>人生模拟器</h1>
+            <p>DeepSeek 驱动的随机人生叙事</p>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <label for="apiKey">DeepSeek API Key</label>
+          <input id="apiKey" type="password" autocomplete="off" placeholder="sk-..." />
+          <p class="hint">密钥只保存在当前浏览器，不会写入项目文件。</p>
+        </div>
+
+        <div class="panel-block">
+          <label for="modelName">模型</label>
+          <select id="modelName">
+            <option value="deepseek-chat">deepseek-chat</option>
+            <option value="deepseek-reasoner">deepseek-reasoner</option>
+          </select>
+        </div>
+
+        <div class="panel-block">
+          <div class="section-title">初始设定</div>
+          <div class="stat-row">
+            <label for="appearance">颜值</label>
+            <input id="appearance" type="range" min="1" max="10" value="6" />
+            <output for="appearance">6</output>
+          </div>
+          <div class="stat-row">
+            <label for="intelligence">智商</label>
+            <input id="intelligence" type="range" min="1" max="10" value="6" />
+            <output for="intelligence">6</output>
+          </div>
+          <div class="stat-row">
+            <label for="family">家境</label>
+            <input id="family" type="range" min="1" max="10" value="5" />
+            <output for="family">5</output>
+          </div>
+          <div class="stat-row">
+            <label for="luck">运气</label>
+            <input id="luck" type="range" min="1" max="10" value="5" />
+            <output for="luck">5</output>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <label for="openingTone">开局倾向</label>
+          <select id="openingTone">
+            <option value="完全随机">完全随机</option>
+            <option value="玄幻">玄幻</option>
+            <option value="科幻">科幻</option>
+            <option value="恐怖">恐怖</option>
+            <option value="悬疑">悬疑</option>
+            <option value="现实异变">现实异变</option>
+          </select>
+        </div>
+
+        <div class="button-grid">
+          <button id="startGame" class="primary-button" type="button">开始人生</button>
+          <button id="nextYear" type="button" disabled>下一年</button>
+          <button id="resetGame" type="button">重开</button>
+        </div>
+
+        <div class="panel-block compact">
+          <div class="section-title">Skills 文档</div>
+          <ul id="skillList" class="skill-list"></ul>
+        </div>
+      </section>
+
+      <section class="story-panel" aria-label="人生纪事">
+        <header class="story-header">
+          <div>
+            <p id="worldTag" class="world-tag">等待穿越</p>
+            <h2 id="storyTitle">输入 API Key 后开始</h2>
+          </div>
+          <div class="age-badge">
+            <span>年龄</span>
+            <strong id="ageValue">0</strong>
+          </div>
+        </header>
+
+        <div id="statusBar" class="status-bar">准备生成你的第一段人生。</div>
+
+        <article id="chronicle" class="chronicle">
+          <p>这里会显示每一年的纪事。开局会随机穿越到一个世界，之后不是每年都有大事件，但每一年都会有一段故事沉淀下来。</p>
+        </article>
+
+        <section id="choiceBox" class="choice-box hidden" aria-label="年度选择">
+          <h3>今年的抉择</h3>
+          <div id="choices" class="choices"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
